@@ -21,6 +21,7 @@ const emojis = {
     'Roadhog': '<:roadhog:735555506940412044>',
     'Hanzo': '<:hanzo:817773638647676928>',
     'Hazard': '<:hazard:1322282245884739695>',
+    'Hudson': '<:hudson:1580023740610121770>',
     'Illari': '<:illari:1141824878979321906>',
     'Jetpack Cat': '<:jetpackcat:1470878648113434646>',
     'Junker Queen': '<:junkerqueen:1031737097809305621>',

@@ -7,7 +7,7 @@ const { sequelize } = require('./lib/model');
 
 // const { LeagueShopCron } = require('./lib/overwatch/leagueshop.js');
 const { OverShopCron } = require('./lib/overwatch/overshop.js');
-const { OverPatchCron } = require('./lib/overwatch/overpatch.js');
+const { OverPatchCron, handleOverPatchInteraction } = require('./lib/overwatch/overpatch.js');
 
 // Config
 const { token, clientId, guildId } = require("./config.json");
@@ -28,6 +28,21 @@ client.commands = new Collection();
 
 // Interaction
 client.on(Events.InteractionCreate, async interaction => {
+  if (interaction.isButton() || interaction.isStringSelectMenu()) {
+    try {
+      await handleOverPatchInteraction(interaction);
+    } catch (error) {
+      console.error(error);
+      const errorMsg = { content: '¡Hubo un error al procesar esta acción!', ephemeral: true };
+      if (interaction.deferred || interaction.replied) {
+        await interaction.followUp(errorMsg).catch(() => {});
+      } else {
+        await interaction.reply(errorMsg).catch(() => {});
+      }
+    }
+    return;
+  }
+
   if (!interaction.isChatInputCommand()) return;
 
   const command = interaction.client.commands.get(interaction.commandName);

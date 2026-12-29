@@ -102,13 +102,40 @@ const emojis = {
 //     'Moira': '👁️'
 // };
 
+const escapeRegExp = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const normalizeHeroName = (name) => {
+    if (!name || typeof name !== 'string') return '';
+    return name
+        .trim()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+};
+
+const normalizedHeroKeys = new Map();
+for (const hero of Object.keys(emojis)) {
+    const normalized = normalizeHeroName(hero);
+    if (!normalizedHeroKeys.has(normalized)) {
+        normalizedHeroKeys.set(normalized, hero);
+    }
+}
+
+// Resuelve el nombre canónico del héroe según el mapa de emojis (insensible a mayúsculas y tildes)
+function resolveHeroName(hero) {
+    if (!hero || typeof hero !== 'string') return '';
+    const trimmed = hero.trim();
+    if (emojis[trimmed]) return trimmed;
+    return normalizedHeroKeys.get(normalizeHeroName(trimmed)) || trimmed;
+}
+
 // Función que recibe texto y reemplaza nombres de héroes por nombre+emoji (reemplazar héroe por héroe + emoji)
 function formatHeroes(text) {
     if (!text) return "N/A";
 
     // Recorremos cada héroe definido en emojis y hacemos replace
     for (const hero in emojis) {
-        const regex = new RegExp(`\\b${hero}\\b`, "g"); // \b asegura coincidencia exacta
+        const regex = new RegExp(`\\b${escapeRegExp(hero)}\\b(?!\\s*<a?:)`, "g"); // \b asegura coincidencia exacta y evita duplicar emojis
         text = text.replace(regex, `${hero} ${emojis[hero]}`);
     }
 
@@ -117,8 +144,12 @@ function formatHeroes(text) {
 
 // Función para obtener el emoji correspondiente a un héroe
 function getEmoji(hero) {
-    // Verifica si el héroe tiene un emoji asociado en el objeto emojis
-    return emojis[hero] || ''; // Devuelve el emoji correspondiente o una cadena vacía si no hay ningún emoji asociado
+    if (!hero || typeof hero !== 'string') return '';
+    const trimmed = hero.trim();
+    if (emojis[trimmed]) return emojis[trimmed];
+
+    const canonicalHero = normalizedHeroKeys.get(normalizeHeroName(trimmed));
+    return canonicalHero ? emojis[canonicalHero] : '';
 }
 
-module.exports = { emojis, formatHeroes, getEmoji };
+module.exports = { emojis, formatHeroes, getEmoji, resolveHeroName };

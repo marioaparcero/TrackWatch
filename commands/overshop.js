@@ -19,17 +19,19 @@ module.exports = {
 
       // Función interna para dividir texto si supera los 1024 caracteres
       const splitText = (text, limit = 1024) => {
-        if (text.length <= limit) return [text];
-        const lines = text.split('\n');
+        const trimmed = text.trim();
+        if (trimmed.length <= limit) return [trimmed];
+        const lines = trimmed.split('\n');
         let chunks = [];
         let currentChunk = "";
 
         for (const line of lines) {
-          if ((currentChunk + line).length + 1 > limit) {
+          const nextChunk = currentChunk ? `${currentChunk}\n${line}` : line;
+          if (nextChunk.length > limit) {
             if (currentChunk) chunks.push(currentChunk);
-            currentChunk = line + "\n";
+            currentChunk = line;
           } else {
-            currentChunk += line + "\n";
+            currentChunk = nextChunk;
           }
         }
         if (currentChunk) chunks.push(currentChunk);
@@ -62,9 +64,10 @@ module.exports = {
 
       // Añadimos la sección de temporada (con control de longitud)
       if (result.season) {
-        const seasonText = result.season.length > 1024 
-          ? result.season.substring(0, 1021) + "..." 
-          : result.season;
+        const formattedSeason = formatHeroes(result.season);
+        const seasonText = formattedSeason.length > 1024 
+          ? formattedSeason.substring(0, 1021) + "..." 
+          : formattedSeason;
           
         embed.addFields({
           name: "<:afirmativo:991399660990255125> Paquete de temporada",

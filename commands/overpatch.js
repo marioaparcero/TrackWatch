@@ -1,4 +1,4 @@
-const { SlashCommandBuilder } = require('discord.js');
+const { MessageFlags, SlashCommandBuilder } = require('discord.js');
 const { OverPatch, sendPatchInteractionReply } = require('../lib/overwatch/overpatch.js');
 const { language } = require('../config.json');
 
@@ -8,7 +8,7 @@ module.exports = {
         .setDescription('Notas del parche más reciente de Overwatch'),
     async execute(interaction) {
         try {
-            await interaction.deferReply({ ephemeral: true });
+            await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
             const result = await OverPatch();
 
@@ -22,15 +22,14 @@ module.exports = {
         } catch (error) {
             console.error('Error en comando parche:', error);
 
-            const errorMessage = {
-                content: 'Se ha producido un error al obtener las notas del parche. Inténtalo de nuevo en unos minutos.',
-                ephemeral: true
-            };
+            const errorText = 'Se ha producido un error al obtener las notas del parche. Inténtalo de nuevo en unos minutos.';
 
-            if (interaction.deferred || interaction.replied) {
-                await interaction.editReply({ content: errorMessage.content });
+            if (interaction.replied) {
+                await interaction.followUp({ content: errorText, flags: MessageFlags.Ephemeral }).catch(() => {});
+            } else if (interaction.deferred) {
+                await interaction.editReply({ content: errorText }).catch(() => {});
             } else {
-                await interaction.reply(errorMessage);
+                await interaction.reply({ content: errorText, flags: MessageFlags.Ephemeral }).catch(() => {});
             }
         }
     },

@@ -8,7 +8,7 @@ module.exports = {
         .setDescription('Notas del parche más reciente de Overwatch'),
     async execute(interaction) {
         try {
-            await interaction.deferReply();
+            await interaction.deferReply({ ephemeral: true });
 
             const result = await OverPatch();
 
